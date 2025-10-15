@@ -1,0 +1,6 @@
+{
+  "name": "Gerador de Comprovante de Pagamento",
+  "description": "Um aplicativo para gerar comprovantes de pagamento personalizados para cursos e serviços. Insira os detalhes e veja uma prévia em tempo real.",
+  "requestFramePermissions": [],
+  "prompt": ""
+}
