@@ -21,4 +21,13 @@ export interface ReceiptData {
 
     // Added field
     observations: string;
+    
+    // Payment Request mode fields
+    receiptType: 'receipt' | 'payment_request';
+    paymentInstructions: string;
+    
+    // New additions for Payment Request v2
+    issueDate: string;
+    pixKeyType: string;
+    pixKey: string;
 }

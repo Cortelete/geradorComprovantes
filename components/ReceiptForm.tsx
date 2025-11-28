@@ -7,6 +7,7 @@ interface ReceiptFormProps {
     data: ReceiptData;
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void;
     onDiscountTypeChange: (type: 'percentage' | 'fixed') => void;
+    onTypeChange: (type: 'receipt' | 'payment_request') => void;
     onReset: () => void;
     pastedText: string;
     onPastedTextChange: (value: string) => void;
@@ -51,16 +52,53 @@ const NoteIcon: React.FC<{ className?: string }> = ({ className }) => (
     </svg>
 );
 
+const QrCodeIcon: React.FC<{ className?: string }> = ({ className }) => (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className || "w-6 h-6"}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
+    </svg>
+);
 
-const ReceiptForm: React.FC<ReceiptFormProps> = ({ data, onChange, onDiscountTypeChange, onReset, pastedText, onPastedTextChange, onParse, isParsing, parsingError }) => {
+
+const ReceiptForm: React.FC<ReceiptFormProps> = ({ data, onChange, onDiscountTypeChange, onTypeChange, onReset, pastedText, onPastedTextChange, onParse, isParsing, parsingError }) => {
     return (
         <div className="bg-slate-800 p-6 rounded-xl shadow-2xl h-fit">
+            
+            <div className="flex bg-slate-900/50 p-1 rounded-lg mb-8 border border-slate-700">
+                <button
+                    onClick={() => onTypeChange('receipt')}
+                    className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md font-medium transition-all duration-200 ${
+                        data.receiptType === 'receipt' 
+                            ? 'bg-pink-500 text-white shadow-lg' 
+                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                    }`}
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
+                        <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clipRule="evenodd" />
+                    </svg>
+                    Comprovante (Pago)
+                </button>
+                <button
+                    onClick={() => onTypeChange('payment_request')}
+                    className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md font-medium transition-all duration-200 ${
+                        data.receiptType === 'payment_request' 
+                            ? 'bg-blue-500 text-white shadow-lg' 
+                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                    }`}
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
+                        <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+                    </svg>
+                    Cobrança (A Pagar)
+                </button>
+            </div>
+
             <div className="space-y-8">
                  <div>
                     <SectionTitle><AiIcon /> Preenchimento Automático com IA</SectionTitle>
                     <div className="space-y-4">
                        <textarea
-                            placeholder="Cole aqui o texto do comprovante..."
+                            placeholder="Cole aqui o texto do comprovante ou pedido..."
                             className="w-full bg-slate-700/50 border border-slate-600 text-slate-200 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition duration-150 ease-in-out min-h-[120px]"
                             value={pastedText}
                             onChange={(e) => onPastedTextChange(e.target.value)}
@@ -133,21 +171,77 @@ const ReceiptForm: React.FC<ReceiptFormProps> = ({ data, onChange, onDiscountTyp
                                     onChange={onChange}
                                     className="h-5 w-5 rounded border-slate-500 bg-slate-800 text-pink-500 focus:ring-pink-500"
                                 />
-                                <span className="text-slate-300 font-medium">Gerar comprovante de parcela (não de entrada)</span>
+                                <span className="text-slate-300 font-medium">
+                                    {data.receiptType === 'receipt' ? 'Comprovante de parcela (não de entrada)' : 'Cobrança de parcela (não de entrada)'}
+                                </span>
                             </label>
                             {data.isInstallmentPayment && (
                                 <div className="mt-4 pl-1">
-                                    <Input label="Nº da Parcela Paga" name="currentInstallmentNumber" type="number" value={data.currentInstallmentNumber} onChange={onChange} />
+                                    <Input label="Nº da Parcela Referente" name="currentInstallmentNumber" type="number" value={data.currentInstallmentNumber} onChange={onChange} />
                                 </div>
                             )}
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <Input label="Forma de Pagamento" name="paymentMethod" value={data.paymentMethod} onChange={onChange} />
-                            <Input label="Data do Pagamento" name="paymentDate" type="date" value={data.paymentDate} onChange={onChange} />
+                            {data.receiptType === 'payment_request' ? (
+                                <div className="grid grid-cols-2 gap-2">
+                                    <Input label="Emissão" name="issueDate" type="date" value={data.issueDate} onChange={onChange} />
+                                    <Input label="Vencimento" name="paymentDate" type="date" value={data.paymentDate} onChange={onChange} />
+                                </div>
+                            ) : (
+                                <Input label="Data do Pagamento" name="paymentDate" type="date" value={data.paymentDate} onChange={onChange} />
+                            )}
                         </div>
                     </div>
                 </div>
+
+                {data.receiptType === 'payment_request' && (
+                    <div>
+                         <SectionTitle><QrCodeIcon /> Dados para Pagamento</SectionTitle>
+                         
+                         <div className="bg-slate-700/30 p-4 rounded-lg border border-slate-600 mb-4 space-y-3">
+                            <h4 className="text-sm font-medium text-slate-300">Chave Pix (Opcional)</h4>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                 <div className="md:col-span-1">
+                                     <select
+                                        name="pixKeyType"
+                                        value={data.pixKeyType}
+                                        onChange={onChange}
+                                        className="w-full bg-slate-700/50 border border-slate-600 text-slate-200 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                    >
+                                        <option value="">Tipo de Chave...</option>
+                                        <option value="cpf">CPF</option>
+                                        <option value="cnpj">CNPJ</option>
+                                        <option value="email">E-mail</option>
+                                        <option value="phone">Telefone</option>
+                                        <option value="random">Aleatória</option>
+                                        <option value="other">Outro</option>
+                                    </select>
+                                 </div>
+                                 <div className="md:col-span-2">
+                                    {data.pixKeyType && (
+                                        <input
+                                            name="pixKey"
+                                            value={data.pixKey}
+                                            onChange={onChange}
+                                            placeholder="Chave Pix..."
+                                            className="w-full bg-slate-700/50 border border-slate-600 text-slate-200 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                        />
+                                    )}
+                                 </div>
+                            </div>
+                         </div>
+
+                         <textarea
+                            name="paymentInstructions"
+                            value={data.paymentInstructions}
+                            onChange={onChange}
+                            placeholder="Insira outros dados bancários ou link de pagamento (opcional)..."
+                            className="w-full bg-slate-700/50 border border-slate-600 text-slate-200 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out min-h-[100px]"
+                        />
+                    </div>
+                )}
 
                 <div>
                     <SectionTitle><BuildingIcon /> Dados da Empresa</SectionTitle>

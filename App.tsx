@@ -25,6 +25,11 @@ const initialData: ReceiptData = {
     installmentValue: 0,
     currentInstallmentNumber: 1,
     observations: '',
+    receiptType: 'receipt',
+    paymentInstructions: '',
+    issueDate: format(new Date(), 'yyyy-MM-dd'),
+    pixKeyType: '',
+    pixKey: '',
 };
 
 
@@ -84,6 +89,10 @@ const App: React.FC = () => {
             const updatedData = { ...prevData, ...updates };
             return recalculateDerivedValues(updatedData);
         });
+    }, []);
+    
+    const handleTypeChange = useCallback((type: 'receipt' | 'payment_request') => {
+        setData(prevData => ({ ...prevData, receiptType: type }));
     }, []);
 
     const handleReset = useCallback(() => {
@@ -178,13 +187,14 @@ const App: React.FC = () => {
                 <h1 className="text-4xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-500">
                     Gerador de Comprovante
                 </h1>
-                <p className="text-slate-400 mt-2">Crie e personalize comprovantes de pagamento com facilidade.</p>
+                <p className="text-slate-400 mt-2">Crie comprovantes ou ordens de pagamento com facilidade.</p>
             </header>
             <main className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-7xl mx-auto">
                 <ReceiptForm 
                     data={data} 
                     onChange={handleInputChange} 
                     onDiscountTypeChange={handleDiscountTypeChange}
+                    onTypeChange={handleTypeChange}
                     onReset={handleReset}
                     pastedText={pastedText}
                     onPastedTextChange={setPastedText}
